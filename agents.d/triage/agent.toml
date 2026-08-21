@@ -1,0 +1,7 @@
+[agent]
+name = "triage"
+description = "Jira intake, debug-log collection, leadership escalation, routing to debugging"
+model = "codex-cli/gpt-5"
+reasoning_effort = "max"
+skills = ["debug-log-collection", "leadership-escalation", "research-first"]
+routes = ["support", "feature_request", "engineering"]

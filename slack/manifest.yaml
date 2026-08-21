@@ -1,0 +1,99 @@
+_metadata:
+  major_version: 2
+  minor_version: 1
+display_information:
+  name: ThreadHarbor
+  description: Guarded Slack workflow runtime
+  long_description: ThreadHarbor routes Slack threads through configurable agent roles, skills, and safe integration adapters.
+  background_color: "#2C2D30"
+features:
+  app_home:
+    home_tab_enabled: false
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: false
+  agent_view:
+    agent_description: Triage support requests, draft responses, and coordinate configured workflows.
+    suggested_prompts:
+      - title: Triage an integration issue
+        message: Help me triage this support issue.
+      - title: Draft a support reply
+        message: Draft a concise Slack support reply for this issue.
+      - title: Find a known fix
+        message: Find the known fix for this problem.
+  bot_user:
+    display_name: ThreadHarbor
+    # Keep the app showing as available in Slack's app/agent cards; actual
+    # liveness is the Socket Mode connection (see `threadharbor check` / the TUI).
+    always_online: true
+oauth_config:
+  scopes:
+    bot:
+      - assistant:write
+      - chat:write
+      - app_mentions:read
+      - im:history
+      - im:read
+      # im:write lets ThreadHarbor OPEN a DM with someone who has never messaged it
+      # (conversations.open). Without it chat:write can only reach the 26 people
+      # who happened to DM ThreadHarbor first — of the 64 users on the deprecated
+      # 999-fff build line, exactly one. Required by the dm_user tool; adding
+      # the scope needs the manifest applied in the Slack app settings and the
+      # app reinstalled, which only a workspace admin can do.
+      - im:write
+      - groups:history
+      - groups:read
+      # Group DMs (MPIMs): ThreadHarbor participates in group messages that include
+      # a sponsor (the maintainer/the co-maintainer — [slack] mpim_sponsor_user_ids in
+      # threadharbor.toml). mpim:read lists them and checks membership;
+      # mpim:history reads their messages. Requires the manifest applied and
+      # the app reinstalled, like im:write did (2026-08-11).
+      - mpim:read
+      - mpim:history
+      # Public-channel access: engineers link ThreadHarbor to reports in public
+      # channels (e.g. beta feedback). These let it join and read those
+      # threads on demand — reading only; no public-channel event intake.
+      - channels:read
+      - channels:history
+      - channels:join
+      - files:read
+      - files:write
+      # reactions:write lets ThreadHarbor mark resolved threads and echo reactions;
+      # reactions:read is required for the reaction_added event subscription
+      # below (and for the daily sweep to count an emoji as a reporter reply).
+      - reactions:write
+      - reactions:read
+      - users:read
+      - users:read.email
+settings:
+  socket_mode_enabled: true
+  org_deploy_enabled: false
+  token_rotation_enabled: false
+  interactivity:
+    is_enabled: true
+  event_subscriptions:
+    bot_events:
+      - app_mention
+      # agent_view (Agent messaging experience) lifecycle events — the client
+      # needs these subscribed for the agent surface to function. The
+      # assistant-era assistant_thread_* events are the legacy assistant_view
+      # equivalents and must NOT be subscribed alongside agent_view.
+      - app_home_opened
+      - app_context_changed
+      - message.im
+      - message.groups
+      # Group-DM intake: without this Slack never delivers MPIM messages, so
+      # ThreadHarbor added to a group chat sat silent through a direct @mention
+      # (2026-08-12).
+      - message.mpim
+      # Public help channel intake (#support); without this the
+      # bot receives no events from public channels it joins.
+      - message.channels
+      # New-member greetings (e.g. the Incident bug-bash install guide) —
+      # fires for public and private channels the bot is a member of.
+      - member_joined_channel
+      # Reaction echo: when someone adds a configured reaction (default
+      # :threadharbor_ack:) to one of ThreadHarbor's own messages, ThreadHarbor echoes it
+      # back with a +1. Without this subscription the handler never fires,
+      # even though reactions:read is granted (tests/test_manifest_consistency
+      # enforces that every @app.event handler is subscribed here).
+      - reaction_added

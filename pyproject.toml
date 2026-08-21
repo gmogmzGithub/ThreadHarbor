@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "threadharbor"
+version = "2.0.0"
+description = "A guarded, self-hosted Slack workflow runtime for configurable multi-agent integrations."
+requires-python = ">=3.12"
+dependencies = [
+    "openai-agents[litellm]>=0.17",
+    "claude-agent-sdk>=0.2",
+    "slack-bolt>=1.29",
+    "aiohttp>=3.10",
+    "textual>=8.0",
+    "python-dotenv>=1.0",
+    "httpx>=0.27",
+    "tomlkit>=0.13",
+    # methodology diagram rendering (needs the native cairo lib: brew install cairo)
+    "cairosvg>=2.7",
+    # the marketplace docx skill's scripts/office/validate.py imports lxml.etree;
+    # plan-gate builds run it to structurally check the .docx before uploading it
+    # to Drive. Declared here so `uv sync` cannot quietly remove it again.
+    "lxml>=6.1",
+    # PyPI `mcp` arrives transitively (claude-agent-sdk, openai-agents) and was
+    # unconstrained. v2 shipped 2026-07-28 with v1 symbols renamed/moved, and it
+    # crash-looped a user's Python MCP server on ImportError. threadharbor/toolbridge.py
+    # and threadharbor/bridge_proxy.py import the v1 paths (mcp.server.lowlevel,
+    # mcp.server.stdio, mcp.types) and carry EVERY tool call from codex-backed
+    # runs plus all integration bridge traffic — an unattended upgrade would silently
+    # strip those runs of their tools. Pin the major until the bridges are ported.
+    "mcp<2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "coverage>=7.6",
+]
+
+[project.scripts]
+threadharbor = "threadharbor.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["threadharbor*"]
+
+[tool.setuptools.package-data]
+threadharbor = ["docxtpl/*.xml"]
+
+[tool.uv]
+# Keep dependency resolution reproducible for public checkouts.
+default-index = "https://pypi.org/simple"

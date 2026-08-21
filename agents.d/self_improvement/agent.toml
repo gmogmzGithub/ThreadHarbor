@@ -1,0 +1,6 @@
+[agent]
+name = "self_improvement"
+description = "Improves the ThreadHarbor bot repository via the guarded finalizer"
+model = "codex-cli/gpt-5"
+reasoning_effort = "xhigh"
+skills = ["polymodel-collaboration"]

@@ -1,0 +1,7 @@
+[agent]
+name = "release_notes"
+description = "Writes the Slack release-notes announcement for a published build"
+model = "codex-cli/gpt-5"
+reasoning_effort = "max"
+skills = []
+include_catalogue = false
