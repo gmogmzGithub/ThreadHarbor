@@ -27,5 +27,10 @@ jobs:
       - name: Install native diagram dependency
         run: sudo apt-get update && sudo apt-get install --yes libcairo2
 
+      - name: Configure disposable Git identity for repository tests
+        run: |
+          git config --global user.name "ThreadHarbor CI"
+          git config --global user.email "threadharbor-ci@users.noreply.github.com"
+
       - name: Run public test gate
         run: ./run-tests.sh
