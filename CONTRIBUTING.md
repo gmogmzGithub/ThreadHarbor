@@ -5,15 +5,12 @@ small, generic, and independently testable.
 
 ```sh
 uv sync --extra dev
-uv run python -m unittest -q
+./run-tests.sh
 git diff --check
 ```
 
-When changing dependencies, verify the lockfile against the public index:
-
-```sh
-UV_NO_CONFIG=1 uv lock --check --default-index https://pypi.org/simple
-```
+`./run-tests.sh` validates the public lockfile and runs the full behavioral
+test suite. GitHub Actions runs the same command for pushes and pull requests.
 
 Do not commit `.env`, local databases, screenshots containing workspace data,
 credentials, or organization-specific playbooks. New integrations should have

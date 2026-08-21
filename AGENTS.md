@@ -1,9 +1,10 @@
 # Contributor and agent guide
 
-ThreadHarbor is a public, self-hosted Slack workflow runtime. It connects Slack
-threads to configurable agent roles, skills, model backends, and optional
-service adapters. Keep the core useful without requiring any particular
-organization, repository, vendor account, or private bridge.
+ThreadHarbor is a public, local-first workbench for building guarded AI agents.
+It connects Slack threads to configurable agent roles, skills, model backends,
+workspaces, and optional service adapters. Keep the core useful without
+requiring any particular organization, repository, vendor account, or private
+bridge.
 
 ## Repository map
 
@@ -22,7 +23,7 @@ especially when adding a new adapter, role, skill, or deployment concept.
 
 ```sh
 uv sync --extra dev
-uv run python -m unittest -q
+./run-tests.sh
 git diff --check
 ```
 

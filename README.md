@@ -1,9 +1,9 @@
 # ThreadHarbor
 
-ThreadHarbor is a self-hosted Slack workflow runtime for building guarded,
-multi-agent integrations. It turns a Slack thread into a durable work session,
-routes the work through configurable roles, and exposes only the tools granted
-to that role.
+ThreadHarbor is a local-first workbench for building AI agents that guard and
+maintain code repositories, fix issues, and support users through Slack. It
+turns a Slack thread into a durable work session, routes the work through
+configurable roles, and exposes only the tools granted to that role.
 
 The project is intentionally integration-shaped rather than tied to one
 company or product. Slack is the current transport, while Jira, Git hosting,
@@ -46,6 +46,21 @@ shared role guidance, the selected role, and any skills listed in its
 `agent.toml`. This makes workflows easy to extend without changing the event
 loop, while the tool registry remains the enforcement boundary.
 
+## Built for enterprise implementation
+
+ThreadHarbor is open source so teams can inspect and adapt the runtime, rather
+than treating an agent as an opaque hosted service. Its boundaries are intended
+to map cleanly to an enterprise environment:
+
+- Providers and integrations are explicit, opt-in adapters; the core does not
+  assume a particular model vendor, ticket system, Git host, or knowledge base.
+- Roles receive only their registered tools, while repository access and
+  write-capable actions are configured and reviewable.
+- Durable local state, transcripts, approvals, and privacy checks make agent
+  work observable and easier to operate.
+- Roles and skills live in version-controlled files, so a team can tailor the
+  assistant to its own engineering workflow without forking the event loop.
+
 ## Quick start
 
 Requirements: Python 3.12+, [`uv`](https://docs.astral.sh/uv/), and a Slack app
@@ -58,6 +73,7 @@ native `cairo` package.
 ```sh
 uv sync --extra dev
 cp .env.example .env
+./run-tests.sh
 ```
 
 Fill in the Slack tokens and at least one model provider credential in `.env`,
