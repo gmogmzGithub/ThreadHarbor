@@ -29,7 +29,7 @@ dependencies = [
     # mcp.server.stdio, mcp.types) and carry EVERY tool call from codex-backed
     # runs plus all integration bridge traffic — an unattended upgrade would silently
     # strip those runs of their tools. Pin the major until the bridges are ported.
-    "mcp<2",
+    "mcp<3",
 ]
 
 [project.optional-dependencies]
