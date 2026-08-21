@@ -3,6 +3,10 @@
 Start with a focused issue or discussion for behavior changes. Keep changes
 small, generic, and independently testable.
 
+Follow the [branching strategy](docs/development/branching-strategy.md): open
+feature and bug-fix pull requests into `develop`; promote `develop` to `main`
+only when it is ready to release.
+
 ```sh
 uv sync --extra dev
 ./run-tests.sh
