@@ -348,7 +348,10 @@ class CmdCheckTests(unittest.TestCase):
             mock_rt.slack.auth_test = AsyncMock(return_value={"user_id": "U1", "team": "T1"})
             mock_rt.close = AsyncMock()
 
-            with patch("threadharbor.runtime.build_runtime", return_value=mock_rt):
+            with patch("threadharbor.runtime.build_runtime", return_value=mock_rt), \
+                 patch("shutil.which", return_value="/usr/bin/stub"), \
+                 patch("subprocess.run", return_value=subprocess.CompletedProcess(
+                     args=[], returncode=0, stdout='{"loggedIn": true}', stderr="")):
                 result = cmd_check(argparse.Namespace())
 
             self.assertEqual(result, 0)
