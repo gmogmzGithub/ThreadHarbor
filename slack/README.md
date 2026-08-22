@@ -11,7 +11,7 @@ After applying the manifest:
 3. Put both values in the untracked `.env` as `SLACK_BOT_TOKEN` and
    `SLACK_APP_TOKEN`.
 4. Invite the app to the configured channels.
-5. Run `uv run threadharbor check` before starting the bot.
+5. Run `.venv/bin/threadharbor check` before starting the bot.
 
 Use least-privilege scopes and separate apps/tokens for development and
 production. Channel IDs, routing, and model settings remain in

@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+config/*.local.toml
 .local/
 __pycache__/
 *.py[cod]

@@ -508,8 +508,28 @@ def cmd_check(_: argparse.Namespace) -> int:
         if ok:
             note = "logged in"
         checks.append(("claude CLI", ok, note))
-    checks.append(("Jira credentials", bool(cfg.jira_email and cfg.jira_api_token), "for Jira tools"))
-    checks.append(("GITLAB_PUSH_TOKEN", bool(cfg.gitlab_token), "for merge requests"))
+    jira_configured = bool(cfg.jira_email and cfg.jira_api_token)
+    jira_partially_configured = bool(cfg.jira_email or cfg.jira_api_token) and not jira_configured
+    checks.append(
+        (
+            "Jira credentials",
+            not jira_partially_configured,
+            (
+                "configured"
+                if jira_configured
+                else "set both JIRA_EMAIL and JIRA_API_TOKEN"
+                if jira_partially_configured
+                else "not configured (optional adapter)"
+            ),
+        )
+    )
+    checks.append(
+        (
+            "GITLAB_PUSH_TOKEN",
+            True,
+            "configured" if cfg.gitlab_token else "not configured (optional adapter)",
+        )
+    )
     checks.append(("product repo", cfg.product_repo.is_dir(), str(cfg.product_repo)))
     checks.append(("support repo", cfg.support_repo.is_dir(), str(cfg.support_repo)))
 

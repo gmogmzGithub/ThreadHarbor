@@ -1,8 +1,9 @@
 """Configuration loading.
 
-Non-secret configuration lives in config/threadharbor.toml. Secrets come from the
-environment (loaded from .env by the CLI entrypoint). `Config.load()` merges
-both into one immutable-ish object handed around the app.
+Non-secret configuration defaults to config/threadharbor.toml and can be
+selected with THREADHARBOR_CONFIG. Secrets come from the environment (loaded
+from .env by the CLI entrypoint). `Config.load()` merges both into one
+immutable-ish object handed around the app.
 """
 
 from __future__ import annotations
@@ -316,7 +317,12 @@ class Config:
         env: dict[str, str] | None = None,
     ) -> "Config":
         env = dict(os.environ if env is None else env)
-        path = Path(config_path or DEFAULT_CONFIG_PATH)
+        selected_path = config_path
+        if selected_path is None:
+            selected_path = env.get("THREADHARBOR_CONFIG", "").strip() or DEFAULT_CONFIG_PATH
+        path = Path(selected_path).expanduser()
+        if config_path is None and not path.is_absolute():
+            path = PROJECT_ROOT / path
         if not path.is_file():
             raise ConfigError(f"Missing config file: {path}")
         with path.open("rb") as handle:
@@ -625,12 +631,15 @@ class Config:
                 or "http://127.0.0.1:8765"
             ),
             integration_bridge_url=(
-                str(raw.get("integration_bridge", {}).get("url", "")).strip()
+                env.get("INTEGRATION_BRIDGE_URL", "").strip()
+                or str(raw.get("integration_bridge", {}).get("url", "")).strip()
                 or "http://127.0.0.1:8891/mcp"
             ),
-            integration_bridge_token_file=str(
-                raw.get("integration_bridge", {}).get("token_file", "")
-            ).strip(),
+            integration_bridge_token_file=(
+                env.get("INTEGRATION_BRIDGE_TOKEN_FILE", "").strip()
+                or env.get("INTEGRATION_MCP_BRIDGE_TOKEN_FILE", "").strip()
+                or str(raw.get("integration_bridge", {}).get("token_file", "")).strip()
+            ),
             integration_bridge_roles=tuple(
                 str(r).strip() for r in raw.get("integration_bridge", {}).get(
                     "roles", [ROLE_DEBUGGING, ROLE_ENGINEERING, ROLE_SELF_IMPROVEMENT]
