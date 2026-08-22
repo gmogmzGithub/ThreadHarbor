@@ -28,8 +28,8 @@
     operations: {
       id: "operations", ix: "05", title: "Operations", kicker: "Run it and verify it",
       short: "Install, check, observe, and test.",
-      simple: "<h2>Run locally</h2><pre><code>uv sync --extra dev\ncp .env.example .env\nuv run threadharbor check\nuv run threadharbor tui</code></pre><p>The TUI shows active runs and transcripts. The headless command is <code>uv run threadharbor run</code>.</p>",
-      technical: "<h2>Validation</h2><p>Run <code>uv run python -m unittest -q</code> and <code>git diff --check</code>. Keep <code>.local/</code>, credentials, and workspace-specific configuration out of version control.</p>"
+      simple: "<h2>Run locally</h2><pre><code>UV_NO_CONFIG=1 uv sync --locked --extra dev --default-index https://pypi.org/simple\ncp .env.example .env\ncp config/threadharbor.toml config/threadharbor.local.toml\n.venv/bin/threadharbor check\n.venv/bin/threadharbor tui</code></pre><p>Set <code>THREADHARBOR_CONFIG=config/threadharbor.local.toml</code> in <code>.env</code>. The TUI shows active runs and transcripts. The headless command is <code>.venv/bin/threadharbor run</code>.</p>",
+      technical: "<h2>Validation</h2><p>Run <code>./run-tests.sh</code> and <code>git diff --check</code>. Keep <code>.local/</code>, credentials, and workspace-specific configuration out of version control.</p>"
     }
   };
   var nav = [{group: "ThreadHarbor", items: ["overview", "configuration", "agents", "adapters", "operations"]}];

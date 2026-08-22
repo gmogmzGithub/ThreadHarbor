@@ -8,7 +8,7 @@ feature and bug-fix pull requests into `develop`; promote `develop` to `main`
 only when it is ready to release.
 
 ```sh
-uv sync --extra dev
+UV_NO_CONFIG=1 uv sync --locked --extra dev --default-index https://pypi.org/simple
 ./run-tests.sh
 git diff --check
 ```

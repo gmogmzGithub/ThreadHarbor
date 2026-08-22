@@ -11,6 +11,23 @@ from threadharbor.config import Config, ConfigError, DEFAULT_CONFIG_PATH
 
 
 class ConfigErrorTests(unittest.TestCase):
+    def test_environment_can_select_an_untracked_deployment_config(self) -> None:
+        with NamedTemporaryFile(suffix=".toml", mode="w", delete=False) as f:
+            f.write(
+                '[slack]\n[models]\ndefault = "gpt-5.2"\n'
+                '[[channels]]\nid = "C_ENV_CONFIG"\nname = "local-demo"\n'
+            )
+            f.flush()
+            cfg = Config.load(
+                env={
+                    "SLACK_BOT_TOKEN": "xoxb-test",
+                    "THREADHARBOR_CONFIG": f.name,
+                }
+            )
+
+        self.assertEqual(cfg.config_path, Path(f.name))
+        self.assertIsNotNone(cfg.channel("C_ENV_CONFIG"))
+
     def test_missing_config_file(self) -> None:
         with self.assertRaises(ConfigError) as ctx:
             Config.load(Path("/nonexistent/config.toml"), env={"SLACK_BOT_TOKEN": "xoxb-test"})
@@ -58,6 +75,30 @@ class ConfigErrorTests(unittest.TestCase):
             # Not in the granted list → denied even with a valid token file.
             self.assertIsNone(cfg.integration_bridge_for_role("support"))
             self.assertIsNone(cfg.integration_bridge_for_role("self_improvement"))
+
+    def test_integration_bridge_secrets_can_come_from_environment(self) -> None:
+        with TemporaryDirectory() as tmp:
+            token = Path(tmp) / "integration.token"
+            token.write_text("t")
+            with NamedTemporaryFile(suffix=".toml", mode="w", delete=False) as f:
+                f.write(
+                    '[slack]\n[models]\ndefault = "gpt-5.2"\n'
+                    '[[channels]]\nid = "C1"\nname = "test"\n'
+                    '[integration_bridge]\nroles = ["engineering"]\n'
+                )
+                f.flush()
+                cfg = Config.load(
+                    Path(f.name),
+                    env={
+                        "SLACK_BOT_TOKEN": "xoxb-test",
+                        "INTEGRATION_BRIDGE_URL": "http://127.0.0.1:9998/mcp",
+                        "INTEGRATION_BRIDGE_TOKEN_FILE": str(token),
+                    },
+                )
+
+            bridge_env = cfg.integration_bridge_for_role("engineering")
+            self.assertEqual(bridge_env["INTEGRATION_BRIDGE_URL"], "http://127.0.0.1:9998/mcp")
+            self.assertEqual(bridge_env["INTEGRATION_BRIDGE_TOKEN_FILE"], str(token))
 
     def test_integration_bridge_defaults_and_missing_token_file(self) -> None:
         with NamedTemporaryFile(suffix=".toml", mode="w", delete=False) as f:

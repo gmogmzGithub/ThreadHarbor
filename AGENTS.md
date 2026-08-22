@@ -22,7 +22,7 @@ especially when adding a new adapter, role, skill, or deployment concept.
 ## Development
 
 ```sh
-uv sync --extra dev
+UV_NO_CONFIG=1 uv sync --locked --extra dev --default-index https://pypi.org/simple
 ./run-tests.sh
 git diff --check
 ```
