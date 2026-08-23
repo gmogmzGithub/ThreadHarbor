@@ -17,6 +17,9 @@ node --check docs/site/assets/content.js
 node --check docs/site/assets/app.js
 ```
 
+For the complete clean-checkout validation and optional live-transport setup,
+follow the [`local demo runbook`](local-demo.md).
+
 Update `site/assets/content.js` when architecture or operational behavior
 changes. Keep examples generic and never add credentials, private URLs, or
 workspace exports.
