@@ -1,0 +1,31 @@
+name: Branch policy
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  enforce-promotion-path:
+    name: Branch policy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce the promotion path
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ "$BASE_REF" = "main" ] && [ "$HEAD_REF" != "develop" ]; then
+            echo "Pull requests into main must come from develop."
+            exit 1
+          fi
+
+          if [ "$BASE_REF" = "develop" ]; then
+            echo "Integration pull request accepted for develop from $HEAD_REF."
+          elif [ "$BASE_REF" = "main" ]; then
+            echo "Release promotion accepted: develop to main."
+          else
+            echo "No long-lived-branch policy applies to $BASE_REF."
+          fi

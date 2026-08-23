@@ -1,0 +1,8 @@
+[agent]
+name = "incident"
+description = "Handles incident reports end to end"
+model = "gpt-5.2"
+reasoning_effort = "max"
+skills = ["debug-log-collection", "research-first"]
+routes = ["triage", "support", "feature_request", "engineering"]
+include_catalogue = true

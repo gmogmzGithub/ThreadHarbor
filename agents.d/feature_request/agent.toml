@@ -1,0 +1,8 @@
+[agent]
+name = "feature_request"
+description = "Turns Slack threads into PROJECT feature-request Jira intake"
+model = "gpt-5.2"
+reasoning_effort = "max"
+skills = ["research-first"]
+routes = ["triage", "support", "engineering"]
+include_catalogue = true

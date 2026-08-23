@@ -1,0 +1,6 @@
+[agent]
+name = "classifier"
+description = "Silent message classifier for agentic channels (no tools, JSON out)"
+model = "gpt-5.2"
+include_base = false
+include_privacy = false
