@@ -1,0 +1,32 @@
+[agent]
+name = "debugging"
+description = "Plans, implements, reviews, and ships bug fixes with consortium loops"
+# GPT-5.6 engineering model does the coding (engineering model is built for software engineering); max
+# effort (operator dropped ultra 2026-07-21: expensive and slow — two $500+
+# builds in a week, mostly engineering model input). Each artifact is written by one vendor
+# and reviewed by the other: standard model writes the plan → engineering model reviews it → engineering model
+# codes → standard model reviews the code.
+model = "gpt-5.2"
+reasoning_effort = "max"
+skills = ["polymodel-collaboration", "research-first"]
+
+[planning]
+# standard model 5 (max reasoning) drafts the implementation plan.
+planner = "gpt-5.2@high"
+# Adversarial plan reviewers: engineering model (xhigh — operator flip from max,
+# 2026-08-20) attacks standard model's plan before coding it. The loop repeats until
+# every reviewer returns VERDICT: APPROVED or max_review_rounds is reached.
+consortium = ["gpt-5.2@high"]
+# Operator capped plan review at 3 rounds on 2026-07-21 (was 10; ultra-priced
+# loops ran 8-10 rounds and dominated build cost). After the cap the coder
+# proceeds with the latest plan.
+max_review_rounds = 3
+
+[code_review]
+# standard model 5 (max) reviews engineering model's code — cross-vendor from the coder.
+consortium = ["gpt-5.2@high"]
+max_review_rounds = 3
+
+[verification]
+# The MR pipeline must be fully green; keep fixing and re-pushing until then.
+max_pipeline_attempts = 5

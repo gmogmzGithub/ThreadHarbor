@@ -1,0 +1,8 @@
+[agent]
+name = "assistant"
+description = "Generalist for generic-profile channels (non-integration teams): engaged by @mention, generic abilities only"
+# Model falls through to the provider-neutral [models].default setting.
+skills = []
+routes = []
+# No integration catalogue: these channels belong to other teams.
+include_catalogue = false

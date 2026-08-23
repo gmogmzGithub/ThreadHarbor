@@ -1,0 +1,8 @@
+[agent]
+name = "support"
+description = "Answers integration questions from the catalogue; full support thread handling"
+model = "gpt-5.2"
+reasoning_effort = "max"
+skills = ["debug-log-collection", "leadership-escalation", "research-first"]
+routes = ["triage", "feature_request", "engineering"]
+include_catalogue = true

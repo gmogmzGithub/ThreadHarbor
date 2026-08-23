@@ -1,0 +1,130 @@
+# Safe example configuration. Copy this file for a deployment and keep
+# credentials in .env, never in this file.
+
+[slack]
+workspace_url = "https://example.slack.com"
+help_channel_id = "C000HELP"
+help_channel_name = "support"
+engineering_channel_id = "C000ENG"
+engineering_mention = ""
+mpim_sponsor_user_ids = ["U000OWNER"]
+reply_streaming_enabled = false
+
+# Empty IDs are resolved by channel name after the app is invited.
+[[channels]]
+id = ""
+name = "support-pending"
+profile = "generic"
+
+[[channels]]
+id = ""
+name = "general-pending"
+profile = "generic"
+rule_owner_ids = ["U000CHANNELOWNER"]
+
+[[channels]]
+id = "C000TMP"
+name = "support-staging"
+triage = "always"
+rule_owner_ids = ["U000OWNER", "U000APPROVER"]
+
+[[channels]]
+id = "C000BUG"
+name = "incident-review"
+triage = "agentic"
+rule_owner_ids = ["U000OWNER", "U000APPROVER"]
+greet_new_members = "Welcome to the example integration workshop, {user}! Share a reproducible report or question in this channel."
+
+[[channels]]
+id = "C000POC"
+name = "integration-demo"
+triage = "always"
+rule_owner_ids = ["U000OWNER", "U000APPROVER"]
+
+[[channels]]
+id = "C000GENERIC"
+name = "example-dev"
+profile = "generic"
+skills = ["example-runbooks"]
+
+[[channels]]
+id = "C000TEAM"
+name = "team-dev"
+profile = "generic"
+
+[[channels]]
+id = "C000HELP"
+name = "support"
+triage = "agentic"
+product_branch = "main"
+rule_owner_ids = ["U000OWNER", "U000APPROVER"]
+
+[[channels]]
+id = "C000POWER"
+name = "integration-users"
+triage = "agentic"
+product_branch = "main"
+rule_owner_ids = ["U000OWNER", "U000APPROVER"]
+
+[[channels]]
+id = "C000DEPLOY"
+name = "deployments"
+profile = "generic"
+
+[[channels.triggers]]
+pattern = 'has been deployed to prod\.'
+allow_bot_authors = true
+
+[models]
+default = "gpt-5.2"
+
+[models.assistant]
+model = "gpt-5.2"
+
+# Independent reviewer slots. Either can be any plain API model or a
+# litellm/<provider>/<model> identifier.
+[models.consult_primary]
+model = "gpt-5.2"
+reasoning_effort = "high"
+
+[models.consult_secondary]
+model = "gpt-5.2"
+reasoning_effort = "high"
+
+[approvals]
+approver_user_id = "U000OWNER"
+approver_mention = "<@U000OWNER>"
+approver_ldaps = ["maintainer"]
+release_approver_user_ids = ["U000OWNER"]
+
+[jira]
+support_epic = ""
+completed_label = "threadharbor-completed"
+
+# Optional local MCP proxy. Leave disabled until a deployment explicitly
+# provides a URL, token file, and role allowlist.
+[integration_bridge]
+url = "http://127.0.0.1:8891/mcp"
+token_file = ""
+roles = []
+
+[repos]
+product_path = "~/threadharbor-workspace/example-product"
+product_branch = "main"
+product_web_url = "https://github.com/example/example-product"
+support_path = "."
+support_branch = "main"
+
+[limits]
+max_file_bytes = 104857600
+max_turns = 40
+coding_max_turns = 200
+bootstrap_window_seconds = 259200
+file_reply_visibility_timeout_seconds = 20
+cli_run_timeout_seconds = 1800
+coding_cli_run_timeout_seconds = 14400
+tool_call_timeout_seconds = 2700
+
+[trust]
+allowed_app_ids = ["A000BRIDGE1", "A000BRIDGE2"]
+allowed_bot_ids = []

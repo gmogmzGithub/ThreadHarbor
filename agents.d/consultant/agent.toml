@@ -1,0 +1,4 @@
+[agent]
+name = "consultant"
+description = "Read-only consulting sub-agent (second opinions, reviews)"
+include_base = false

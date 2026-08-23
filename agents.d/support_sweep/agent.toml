@@ -1,0 +1,7 @@
+[agent]
+name = "support_sweep"
+description = "Scheduled daily sweep: nudge silent reporters, send the eng priority summary"
+model = "gpt-5.2"
+reasoning_effort = "max"
+skills = []
+include_catalogue = false

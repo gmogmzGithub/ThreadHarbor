@@ -1,0 +1,7 @@
+[agent]
+name = "receptionist"
+description = "First touch on new help-channel threads: greet fast, route right"
+model = "gpt-5.2"
+reasoning_effort = "medium"
+skills = []
+routes = ["triage", "support", "feature_request", "engineering"]
